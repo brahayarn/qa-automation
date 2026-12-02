@@ -5,6 +5,7 @@
 - ЛР 3. Розроблення через тестування (TDD), цикл Red – Green – Refactor
 - ЛР 4. Тестові дублери та перехоплення мережевих запитів: Vitest, підробки, підміна часу, MSW
 - ЛР 5. Автоматизація тестування REST API: Supertest, JSON Schema, Postman і Newman
+- ЛР 6. Автоматизація тестування вебінтерфейсу: Playwright, локатори, очікування
 
 ## Використані інструменти
 
@@ -44,6 +45,7 @@ qa-automation/
 │   ├── fakes/
 │   ├── msw/
 │   └── api/
+├── e2e/
 ├── postman/
 ├── .gitignore
 ├── .prettierrc
@@ -51,6 +53,7 @@ qa-automation/
 ├── package.json
 ├── tsconfig.json
 ├── vitest.config.ts
+├── playwright.config.ts
 └── README.md
 ```
 
@@ -148,3 +151,22 @@ npm ci
 npm start
 npm run newman
 ```
+
+## ЛР 6. Тести вебінтерфейсу на Playwright
+
+Об'єкт тестування – демонстраційний магазин https://www.saucedemo.com. Сценарії лежать у `e2e/` і запускаються у двох браузерах (Chromium і Firefox).
+
+| Файл                          | Зміст                                                      |
+| ----------------------------- | ---------------------------------------------------------- |
+| `e2e/login.spec.ts`           | вхід: коректні дані, заблокований користувач, порожні поля |
+| `e2e/inventory.spec.ts`       | каталог: кількість товарів, сортування, кошик              |
+| `e2e/sorting.spec.ts`         | сортування за спаданням ціни і за назвою від Z до A        |
+| `e2e/wait-experiment.spec.ts` | очікування динамічного вмісту без явних пауз               |
+
+```bash
+npx playwright install chromium firefox
+npm run e2e
+npx playwright show-report
+```
+
+Локатори добираються за роллю або тестовим атрибутом `data-test` (`testIdAttribute` задано в `playwright.config.ts`). Явні паузи не використовуються: синхронізація виконується очікувальними твердженнями.
