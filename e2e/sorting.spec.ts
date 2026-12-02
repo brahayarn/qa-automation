@@ -1,17 +1,12 @@
-import { test, expect } from '@playwright/test';
-import { loginAs } from './helpers';
+import { test, expect } from './fixtures';
 
-test.describe('Сортування каталогу (варіант 1)', () => {
-  test.beforeEach(async ({ page }) => {
-    await loginAs(page);
-  });
-
+test.describe('Сортування каталогу', () => {
   test('сортування за спаданням ціни впорядковує список від найдорожчого', async ({
-    page,
+    inventoryPage,
   }) => {
-    await page.getByTestId('product-sort-container').selectOption('hilo');
+    await inventoryPage.sortBy('hilo');
 
-    await expect(page.getByTestId('inventory-item-price')).toHaveText([
+    await expect(inventoryPage.itemPrices).toHaveText([
       '$49.99',
       '$29.99',
       '$15.99',
@@ -22,12 +17,15 @@ test.describe('Сортування каталогу (варіант 1)', () => 
   });
 
   test('сортування за назвою від Z до A ставить на початок і в кінець крайні назви', async ({
-    page,
+    inventoryPage,
   }) => {
-    await page.getByTestId('product-sort-container').selectOption('za');
+    await inventoryPage.sortBy('za');
 
-    const names = page.getByTestId('inventory-item-name');
-    await expect(names.first()).toHaveText('Test.allTheThings() T-Shirt (Red)');
-    await expect(names.last()).toHaveText('Sauce Labs Backpack');
+    await expect(inventoryPage.itemNames.first()).toHaveText(
+      'Test.allTheThings() T-Shirt (Red)',
+    );
+    await expect(inventoryPage.itemNames.last()).toHaveText(
+      'Sauce Labs Backpack',
+    );
   });
 });

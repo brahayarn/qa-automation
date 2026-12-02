@@ -1,19 +1,16 @@
-import { test, expect } from '@playwright/test';
-import { loginAs } from './helpers';
+import { test, expect } from './fixtures';
 
 test.describe('Каталог товарів', () => {
-  test.beforeEach(async ({ page }) => {
-    await loginAs(page);
+  test('каталог містить шість товарів', async ({ inventoryPage }) => {
+    await expect(inventoryPage.cards).toHaveCount(6);
   });
 
-  test('каталог містить шість товарів', async ({ page }) => {
-    await expect(page.getByTestId('inventory-item')).toHaveCount(6);
-  });
+  test('сортування за зростанням ціни впорядковує список', async ({
+    inventoryPage,
+  }) => {
+    await inventoryPage.sortBy('lohi');
 
-  test('сортування за зростанням ціни впорядковує список', async ({ page }) => {
-    await page.getByTestId('product-sort-container').selectOption('lohi');
-
-    await expect(page.getByTestId('inventory-item-price')).toHaveText([
+    await expect(inventoryPage.itemPrices).toHaveText([
       '$7.99',
       '$9.99',
       '$15.99',
@@ -23,28 +20,23 @@ test.describe('Каталог товарів', () => {
     ]);
   });
 
-  test('додавання товару оновлює лічильник кошика', async ({ page }) => {
-    const badge = page.getByTestId('shopping-cart-badge');
-    await expect(badge).toHaveCount(0);
+  test('додавання товару оновлює лічильник кошика', async ({
+    inventoryPage,
+  }) => {
+    await expect(inventoryPage.header.cartBadge).toHaveCount(0);
 
-    await page
-      .getByTestId('inventory-item')
-      .filter({ hasText: 'Sauce Labs Backpack' })
-      .getByRole('button', { name: 'Add to cart' })
-      .click();
+    await inventoryPage.product('Sauce Labs Backpack').addToCart();
 
-    await expect(badge).toHaveText('1');
+    await expect(inventoryPage.header.cartBadge).toHaveText('1');
   });
 
-  test('видалення товару очищає лічильник', async ({ page }) => {
-    const item = page
-      .getByTestId('inventory-item')
-      .filter({ hasText: 'Sauce Labs Bike Light' });
+  test('видалення товару очищає лічильник', async ({ inventoryPage }) => {
+    const card = inventoryPage.product('Sauce Labs Bike Light');
 
-    await item.getByRole('button', { name: 'Add to cart' }).click();
-    await expect(page.getByTestId('shopping-cart-badge')).toHaveText('1');
+    await card.addToCart();
+    await expect(inventoryPage.header.cartBadge).toHaveText('1');
 
-    await item.getByRole('button', { name: 'Remove' }).click();
-    await expect(page.getByTestId('shopping-cart-badge')).toHaveCount(0);
+    await card.remove();
+    await expect(inventoryPage.header.cartBadge).toHaveCount(0);
   });
 });

@@ -12,6 +12,12 @@ export default tseslint.config(
     },
   },
   {
+    files: ['e2e/**/*.ts'],
+    rules: {
+      'no-empty-pattern': ['error', { allowObjectPatternsAsParameters: true }],
+    },
+  },
+  {
     ignores: ['node_modules/', 'coverage/', 'dist/'],
   },
 );

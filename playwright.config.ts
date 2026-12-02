@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { AUTH_FILE } from './e2e/data/users';
 
 export default defineConfig({
   testDir: './e2e',
@@ -15,15 +16,18 @@ export default defineConfig({
     actionTimeout: 10_000,
   },
   projects: [
+    { name: 'setup', testMatch: /auth\.setup\.ts/ },
     {
       name: 'chromium',
       testIgnore: '**/the-internet/**',
-      use: { ...devices['Desktop Chrome'] },
+      use: { ...devices['Desktop Chrome'], storageState: AUTH_FILE },
+      dependencies: ['setup'],
     },
     {
       name: 'firefox',
       testIgnore: '**/the-internet/**',
-      use: { ...devices['Desktop Firefox'] },
+      use: { ...devices['Desktop Firefox'], storageState: AUTH_FILE },
+      dependencies: ['setup'],
     },
     {
       name: 'the-internet',

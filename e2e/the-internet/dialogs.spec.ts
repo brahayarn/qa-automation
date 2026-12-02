@@ -1,39 +1,34 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
+import { makeText } from '../data/factories';
 
 test.describe('Діалоги JavaScript', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/javascript_alerts');
-  });
+  test('просте повідомлення', async ({ dialogsPage }) => {
+    const dialog = dialogsPage.acceptNextDialog();
 
-  test('просте повідомлення', async ({ page }) => {
-    page.once('dialog', async (dialog) => {
-      expect(dialog.type()).toBe('alert');
-      expect(dialog.message()).toBe('I am a JS Alert');
-      await dialog.accept();
-    });
+    await dialogsPage.showAlert();
 
-    await page.getByRole('button', { name: 'Click for JS Alert' }).click();
-
-    await expect(page.locator('#result')).toHaveText(
+    expect(await dialog).toEqual({ type: 'alert', message: 'I am a JS Alert' });
+    await expect(dialogsPage.result).toHaveText(
       'You successfully clicked an alert',
     );
   });
 
-  test('скасування підтвердження', async ({ page }) => {
-    page.once('dialog', (dialog) => dialog.dismiss());
+  test('скасування підтвердження', async ({ dialogsPage }) => {
+    const dialog = dialogsPage.dismissNextDialog();
 
-    await page.getByRole('button', { name: 'Click for JS Confirm' }).click();
+    await dialogsPage.showConfirm();
 
-    await expect(page.locator('#result')).toHaveText('You clicked: Cancel');
+    expect((await dialog).type).toBe('confirm');
+    await expect(dialogsPage.result).toHaveText('You clicked: Cancel');
   });
 
-  test('введення значення у запиті', async ({ page }) => {
-    page.once('dialog', (dialog) => dialog.accept('Тестове значення'));
+  test('введення значення у запиті', async ({ dialogsPage }) => {
+    const text = makeText();
+    const dialog = dialogsPage.acceptNextDialog(text);
 
-    await page.getByRole('button', { name: 'Click for JS Prompt' }).click();
+    await dialogsPage.showPrompt();
 
-    await expect(page.locator('#result')).toHaveText(
-      'You entered: Тестове значення',
-    );
+    expect((await dialog).type).toBe('prompt');
+    await expect(dialogsPage.result).toHaveText(`You entered: ${text}`);
   });
 });

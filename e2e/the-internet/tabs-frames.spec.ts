@@ -1,32 +1,21 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
+import { makeText } from '../data/factories';
 
 test.describe('Вкладки та фрейми', () => {
-  test('відкриття посилання в новій вкладці', async ({ page, context }) => {
-    await page.goto('/windows');
+  test('відкриття посилання в новій вкладці', async ({ windowsPage }) => {
+    const newWindow = await windowsPage.openNewWindow();
 
-    const pagePromise = context.waitForEvent('page');
-    await page.getByRole('link', { name: 'Click Here' }).click();
-    const newPage = await pagePromise;
+    await expect(newWindow.heading).toBeVisible();
+    await expect(windowsPage.heading).toBeVisible();
 
-    await newPage.waitForLoadState();
-    await expect(
-      newPage.getByRole('heading', { name: 'New Window' }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole('heading', { name: 'Opening a new window' }),
-    ).toBeVisible();
-
-    await newPage.close();
+    await newWindow.close();
   });
 
-  test('введення тексту у вбудованому редакторі', async ({ page }) => {
-    await page.goto('/iframe');
-    const editor = page.frameLocator('#mce_0_ifr').locator('#tinymce');
+  test('введення тексту у вбудованому редакторі', async ({ iframePage }) => {
+    const text = makeText(4);
 
-    await editor.click();
-    await page.keyboard.press('ControlOrMeta+A');
-    await page.keyboard.type('Текст, уведений автотестом');
+    await iframePage.replaceText(text);
 
-    await expect(editor).toContainText('Текст, уведений автотестом');
+    await expect(iframePage.editor).toContainText(text);
   });
 });

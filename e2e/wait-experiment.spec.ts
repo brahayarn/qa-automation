@@ -1,18 +1,25 @@
-import { test, expect } from '@playwright/test';
-import { USERS } from './data';
-import { loginAs } from './helpers';
+import { test, expect } from './fixtures';
+import { USERS } from './data/users';
 
 test.describe('Очікування динамічного вмісту', () => {
-  test('повільний користувач бачить у каталозі шість товарів', async ({
-    page,
-  }) => {
-    await loginAs(page, USERS.slow);
+  test.use({ storageState: { cookies: [], origins: [] } });
 
-    await expect(page.getByTestId('inventory-item')).toHaveCount(6);
+  test('повільний користувач бачить у каталозі шість товарів', async ({
+    loginPage,
+  }) => {
+    await loginPage.open();
+
+    const inventory = await loginPage.loginAs(
+      USERS.slow.username,
+      USERS.slow.password,
+    );
+
+    await expect(inventory.cards).toHaveCount(6);
   });
 
   test('зображення товару із затриманою мережею з’являється в каталозі', async ({
     page,
+    loginPage,
   }) => {
     await page.route('**/assets/*.jpg', async (route) => {
       await new Promise((resolve) =>
@@ -20,11 +27,15 @@ test.describe('Очікування динамічного вмісту', () => 
       );
       await route.continue();
     });
-    await loginAs(page);
+    await loginPage.open();
 
-    const image = page.getByRole('img', { name: 'Sauce Labs Backpack' });
+    const inventory = await loginPage.loginAs(
+      USERS.standard.username,
+      USERS.standard.password,
+    );
+
     await expect
-      .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .poll(() => inventory.product('Sauce Labs Backpack').imageWidth())
       .toBeGreaterThan(0);
   });
 });

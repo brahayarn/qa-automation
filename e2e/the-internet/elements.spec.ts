@@ -1,41 +1,33 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from '../fixtures';
+import { type AddRemoveElementsPage } from '../pages/the-internet/add-remove-elements.page';
 
-const addButton = (page: Page) =>
-  page.getByRole('button', { name: 'Add Element' });
-const deleteButtons = (page: Page) =>
-  page.getByRole('button', { name: 'Delete' });
-
-async function addElements(page: Page, amount: number) {
+async function addElements(elements: AddRemoveElementsPage, amount: number) {
   for (let count = 1; count <= amount; count++) {
-    await addButton(page).click();
-    await expect(deleteButtons(page)).toHaveCount(count);
+    await elements.addElement();
+    await expect(elements.deleteButtons).toHaveCount(count);
   }
 }
 
-test.describe('Додавання та видалення елементів (варіант 1)', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/add_remove_elements/');
-  });
-
+test.describe('Додавання та видалення елементів', () => {
   test('додавання п’яти елементів збільшує кількість кнопок Delete після кожної операції', async ({
-    page,
+    addRemoveElementsPage,
   }) => {
-    await expect(deleteButtons(page)).toHaveCount(0);
+    await expect(addRemoveElementsPage.deleteButtons).toHaveCount(0);
 
-    await addElements(page, 5);
+    await addElements(addRemoveElementsPage, 5);
 
-    await expect(deleteButtons(page)).toHaveCount(5);
+    await expect(addRemoveElementsPage.deleteButtons).toHaveCount(5);
   });
 
   test('видалення двох із п’яти елементів зменшує кількість після кожної операції', async ({
-    page,
+    addRemoveElementsPage,
   }) => {
-    await addElements(page, 5);
+    await addElements(addRemoveElementsPage, 5);
 
-    await deleteButtons(page).first().click();
-    await expect(deleteButtons(page)).toHaveCount(4);
+    await addRemoveElementsPage.deleteFirst();
+    await expect(addRemoveElementsPage.deleteButtons).toHaveCount(4);
 
-    await deleteButtons(page).first().click();
-    await expect(deleteButtons(page)).toHaveCount(3);
+    await addRemoveElementsPage.deleteFirst();
+    await expect(addRemoveElementsPage.deleteButtons).toHaveCount(3);
   });
 });
