@@ -6,8 +6,9 @@ export default defineConfig({
   timeout: 30_000,
   expect: { timeout: 7_000 },
   fullyParallel: true,
-  retries: 0,
-  reporter: [['html', { open: 'never' }], ['list']],
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
+  reporter: [['html', { open: 'never' }], ['list'], ['allure-playwright']],
   use: {
     baseURL: 'https://www.saucedemo.com',
     testIdAttribute: 'data-test',
@@ -27,6 +28,12 @@ export default defineConfig({
       name: 'firefox',
       testIgnore: '**/the-internet/**',
       use: { ...devices['Desktop Firefox'], storageState: AUTH_FILE },
+      dependencies: ['setup'],
+    },
+    {
+      name: 'webkit',
+      testIgnore: '**/the-internet/**',
+      use: { ...devices['Desktop Safari'], storageState: AUTH_FILE },
       dependencies: ['setup'],
     },
     {

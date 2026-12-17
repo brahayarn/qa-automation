@@ -8,3 +8,6 @@ results/
 playwright-report/
 test-results/
 .auth/
+allure-results/
+allure-report/
+blob-report/
