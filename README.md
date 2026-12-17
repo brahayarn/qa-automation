@@ -9,6 +9,7 @@
 - ЛР 7. Складні сценарії інтерфейсу: форми, таблиці, діалоги, файли, вкладки, фрейми
 - ЛР 8. Page Object Model, фікстури та тестові дані
 - ЛР 9. Контейнеризація та CI/CD: Docker, GitHub Actions, шардування, Allure
+- ЛР 10. Перевірка згенерованих тестів, мутаційний аналіз, візуальна регресія
 
 ## Використані інструменти
 
@@ -29,6 +30,8 @@ qa-automation/
 │   ├── rate-provider.ts
 │   ├── cancel-service.ts
 │   ├── payment-gateway.ts
+│   ├── discount.ts
+│   ├── checkout-summary.ts
 │   └── api/
 │       ├── app.ts
 │       └── server.ts
@@ -44,6 +47,8 @@ qa-automation/
 │   ├── rate-provider.test.ts
 │   ├── cancel-service.test.ts
 │   ├── payment-gateway.test.ts
+│   ├── discount.test.ts
+│   ├── checkout-summary.test.ts
 │   ├── setup.ts
 │   ├── fakes/
 │   ├── msw/
@@ -242,3 +247,31 @@ npx playwright test --shard=1/4
 npm run allure:generate
 npm run allure:open
 ```
+
+## ЛР 10. Якість тестів і візуальна регресія
+
+| Файл                              | Зміст                                                                        |
+| --------------------------------- | ---------------------------------------------------------------------------- |
+| `src/discount.ts`                 | розрахунок знижки: ставка за рівнем, бонус від 2000 грн, промокод, межа 0.25 |
+| `tests/discount.test.ts`          | межі, параметризовані таблиці, очікувані значення задано літералами          |
+| `src/checkout-summary.ts`         | підсумок замовлення в центах: сума, податок 8 % з округленням, перевірка цін |
+| `tests/checkout-summary.test.ts`  | таблиці сум і округлення, некоректні ціни                                    |
+| `e2e/data/tricky-last-names.json` | 15 нетипових прізвищ із причиною вибору кожного                              |
+| `e2e/checkout-last-names.spec.ts` | параметризований тест форми оформлення за цим файлом                         |
+| `e2e/cart.spec.ts`                | сценарії кошика через сторінковий об'єкт `CartPage` і компонент `CartItem`   |
+| `e2e/visual.spec.ts`              | візуальні тести з тегом `@visual`                                            |
+| `e2e/__screenshots__/`            | еталонні знімки, створені в контейнері                                       |
+| `specs/cart-page.plan.md`         | план тестування сторінки кошика                                              |
+
+Еталонні знімки залежать від середовища: шрифти та згладжування на macOS відрізняються від контейнера, тож `@visual` потрібно запускати й оновлювати лише в контейнері образу з `Dockerfile`. Шлях знімків не містить назви платформи (`snapshotPathTemplate` у `playwright.config.ts`). Проєкти Firefox і WebKit тести `@visual` пропускають.
+
+```bash
+docker run --rm -v "$(pwd)/e2e/__screenshots__:/app/e2e/__screenshots__" shop-tests \
+  npx playwright test --grep @visual --project=chromium --update-snapshots
+
+docker run --rm shop-tests npx playwright test --grep @visual --project=chromium
+
+npx playwright test --grep-invert @visual
+```
+
+Тест для `problem_user` перевіряє, що каталог цього користувача **не збігається** з еталоном стандартного користувача (`not.toHaveScreenshot`). Тест форми оформлення маскує поля, значення яких генерується.

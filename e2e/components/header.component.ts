@@ -3,7 +3,7 @@ import { CartPage } from '../pages/cart.page';
 
 export class Header {
   readonly cartBadge: Locator;
-  private readonly cartLink: Locator;
+  readonly cartLink: Locator;
 
   constructor(private readonly root: Locator) {
     this.cartBadge = root.getByTestId('shopping-cart-badge');

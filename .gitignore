@@ -11,3 +11,6 @@ test-results/
 allure-results/
 allure-report/
 blob-report/
+.claude/
+.mcp.json
+.playwright-mcp/

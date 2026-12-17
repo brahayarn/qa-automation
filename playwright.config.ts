@@ -4,6 +4,7 @@ import { AUTH_FILE } from './e2e/data/users';
 export default defineConfig({
   testDir: './e2e',
   timeout: 30_000,
+  snapshotPathTemplate: '{testDir}/__screenshots__/{testFilePath}/{arg}{ext}',
   expect: { timeout: 7_000 },
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
@@ -27,12 +28,14 @@ export default defineConfig({
     {
       name: 'firefox',
       testIgnore: '**/the-internet/**',
+      grepInvert: /@visual/,
       use: { ...devices['Desktop Firefox'], storageState: AUTH_FILE },
       dependencies: ['setup'],
     },
     {
       name: 'webkit',
       testIgnore: '**/the-internet/**',
+      grepInvert: /@visual/,
       use: { ...devices['Desktop Safari'], storageState: AUTH_FILE },
       dependencies: ['setup'],
     },
