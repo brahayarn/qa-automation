@@ -11,7 +11,8 @@
     "format": "prettier --write .",
     "start": "tsx src/api/server.ts",
     "newman": "newman run postman/orders.postman_collection.json --reporters cli,junit --reporter-junit-export results/newman.xml",
-    "e2e": "playwright test"
+    "e2e": "playwright test --project=chromium --project=firefox",
+    "e2e:internet": "playwright test --project=the-internet"
   },
   "keywords": [],
   "author": "",
