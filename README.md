@@ -8,6 +8,7 @@
 - ЛР 6. Автоматизація тестування вебінтерфейсу: Playwright, локатори, очікування
 - ЛР 7. Складні сценарії інтерфейсу: форми, таблиці, діалоги, файли, вкладки, фрейми
 - ЛР 8. Page Object Model, фікстури та тестові дані
+- ЛР 9. Контейнеризація та CI/CD: Docker, GitHub Actions, шардування, Allure
 
 ## Використані інструменти
 
@@ -215,4 +216,29 @@ e2e/
 ```bash
 npm run e2e
 npx playwright test --workers=4 --repeat-each=5
+```
+
+## ЛР 9. Контейнеризація та CI/CD
+
+```
+.github/workflows/
+├── tests.yml     конвеєр на pull request і push до main: quick → smoke → regression (4 шарди) → report
+└── nightly.yml   нічний прогін за розкладом у трьох браузерах, ручний запуск через workflow_dispatch
+Dockerfile        образ mcr.microsoft.com/playwright, версія збігається з версією @playwright/test
+.dockerignore
+```
+
+- Критичні сценарії позначено тегом `@smoke` (вхід, каталог, додавання в кошик, оформлення замовлення).
+- `quick`: lint і перевірка типів. `smoke`: лише `@smoke`, у контейнері. `regression`: повний набір у чотирьох шардах, кожен пише blob-звіт і результати Allure. `report`: об'єднує шарди в один HTML-звіт Playwright і звіт Allure.
+- Нічний прогін запускає набір Swag Labs у Chromium, Firefox і WebKit паралельними завданнями матриці.
+
+```bash
+docker build -t shop-tests .
+docker run --rm -v "$(pwd)/playwright-report:/app/playwright-report" -v "$(pwd)/test-results:/app/test-results" shop-tests
+
+npm run e2e:smoke
+npm run e2e:regression
+npx playwright test --shard=1/4
+npm run allure:generate
+npm run allure:open
 ```
