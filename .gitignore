@@ -7,3 +7,4 @@ dist/
 results/
 playwright-report/
 test-results/
+.auth/
