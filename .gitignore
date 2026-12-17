@@ -5,3 +5,5 @@ dist/
 .DS_Store
 *.log
 results/
+playwright-report/
+test-results/
