@@ -1,9 +1,13 @@
 import { test, expect } from './fixtures';
 
 test.describe('Каталог товарів', () => {
-  test('каталог містить шість товарів', async ({ inventoryPage }) => {
-    await expect(inventoryPage.cards).toHaveCount(6);
-  });
+  test(
+    'каталог містить шість товарів',
+    { tag: '@smoke' },
+    async ({ inventoryPage }) => {
+      await expect(inventoryPage.cards).toHaveCount(6);
+    },
+  );
 
   test('сортування за зростанням ціни впорядковує список', async ({
     inventoryPage,
@@ -20,15 +24,17 @@ test.describe('Каталог товарів', () => {
     ]);
   });
 
-  test('додавання товару оновлює лічильник кошика', async ({
-    inventoryPage,
-  }) => {
-    await expect(inventoryPage.header.cartBadge).toHaveCount(0);
+  test(
+    'додавання товару оновлює лічильник кошика',
+    { tag: '@smoke' },
+    async ({ inventoryPage }) => {
+      await expect(inventoryPage.header.cartBadge).toHaveCount(0);
 
-    await inventoryPage.product('Sauce Labs Backpack').addToCart();
+      await inventoryPage.product('Sauce Labs Backpack').addToCart();
 
-    await expect(inventoryPage.header.cartBadge).toHaveText('1');
-  });
+      await expect(inventoryPage.header.cartBadge).toHaveText('1');
+    },
+  );
 
   test('видалення товару очищає лічильник', async ({ inventoryPage }) => {
     const card = inventoryPage.product('Sauce Labs Bike Light');
